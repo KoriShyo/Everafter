@@ -30,6 +30,12 @@ service cloud.firestore {
       allow update: if request.auth != null && request.resource.data.data == resource.data.data;
       allow delete, list: if false;
     }
+    match /audio/{chunk} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.data.size() < 1000000;
+      allow update: if request.auth != null && request.resource.data.data == resource.data.data;
+      allow delete, list: if false;
+    }
     match /coupleTokens/{token} {
       allow get: if true;
       allow create, update: if request.auth != null;

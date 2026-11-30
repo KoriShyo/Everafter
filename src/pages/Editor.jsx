@@ -8,6 +8,7 @@ import {
   setDesign,
   setContentIn,
   setInviteLang,
+  songFileToDataUrl,
   setScheduleIn,
   toast,
   undo,
@@ -89,6 +90,8 @@ function ContentPanels({ p, openPanel, setOpenPanel, editLang, setEditLang }) {
   const c = p.content;
   const [busy, setBusy] = useState('');
   const [photoError, setPhotoError] = useState('');
+  const [songError, setSongError] = useState('');
+  const songRef = useRef(null);
   const toggle = (id) => setOpenPanel(openPanel === id ? null : id);
 
   const handleCover = async ([file]) => {
@@ -117,6 +120,19 @@ function ContentPanels({ p, openPanel, setOpenPanel, editLang, setEditLang }) {
     }
     setBusy('');
   };
+  const handleSong = async (file) => {
+    if (!file) return;
+    setBusy('song');
+    setSongError('');
+    try {
+      const src = await songFileToDataUrl(file);
+      setContent(p.id, { music: { src, title: c.music?.title || file.name.replace(/\.[^.]+$/, ''), name: file.name } }, null);
+    } catch (e) {
+      setSongError(t(e.message));
+    }
+    setBusy('');
+  };
+  const songLink = c.music && /^https?:/.test(c.music.src || '') ? c.music.src : '';
   const sched = (fn) => setContent(p.id, { schedule: fn(c.schedule) }, null);
   const setItem = (id, k, v) => setScheduleIn(p.id, editLang, id, k, v, `sch.${editLang}.${id}.${k}`);
   const required = (v) => (isMain && !v.trim() ? t('A name is required.') : '');
@@ -204,6 +220,56 @@ function ContentPanels({ p, openPanel, setOpenPanel, editLang, setEditLang }) {
         {photoError ? (
           <p className="field-error" role="alert">
             {photoError}
+          </p>
+        ) : null}
+      </Panel>
+      <Panel id="song" title={t('Song')} summary={c.music?.src ? c.music.title || t('Background music') : t('No song yet')} open={openPanel === 'song'} onToggle={() => toggle('song')}>
+        {c.music?.src ? <audio className="song-preview" controls src={c.music.src.startsWith('data:') || /^https?:/.test(c.music.src) ? c.music.src : undefined} /> : null}
+        <div className="photo-row-actions">
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => songRef.current?.click()} disabled={busy === 'song'}>
+            <Icon name="plus" size={15} /> {busy === 'song' ? t('Preparing…') : c.music?.src ? t('Replace song') : t('Upload song')}
+          </button>
+          <input
+            ref={songRef}
+            type="file"
+            accept="audio/*,.mp3,.m4a"
+            hidden
+            onChange={(e) => {
+              handleSong(e.target.files[0]);
+              e.target.value = '';
+            }}
+          />
+          {c.music?.src ? (
+            <button type="button" className="btn btn-sm btn-text" onClick={() => setContent(p.id, { music: null }, null)}>
+              {t('Remove')}
+            </button>
+          ) : null}
+        </div>
+        {c.music?.src ? (
+          <Field id="e-songtitle" label={t('Song title (optional)')}>
+            <input id="e-songtitle" value={c.music.title || ''} onChange={(e) => setContent(p.id, { music: { ...c.music, title: e.target.value } }, 'song-title')} />
+          </Field>
+        ) : null}
+        <Field
+          id="e-songlink"
+          label={t('Or paste a link to an MP3')}
+          error={songLink && !isValidUrl(songLink) ? t('Use a full link to an audio file, starting with https://') : ''}
+          hint={t('Plays on a loop when guests open the envelope. Guests can mute it. Songs up to 3.5 MB (MP3 works best).')}
+        >
+          <input
+            id="e-songlink"
+            inputMode="url"
+            placeholder="https://…/song.mp3"
+            value={songLink}
+            onChange={(e) => {
+              const v = e.target.value.trim();
+              setContent(p.id, { music: v ? { src: v, title: c.music?.title || '' } : null }, 'song-link');
+            }}
+          />
+        </Field>
+        {songError ? (
+          <p className="field-error" role="alert">
+            {songError}
           </p>
         ) : null}
       </Panel>
@@ -545,7 +611,7 @@ export default function Editor({ p }) {
     return () => removeEventListener('keydown', onKey);
   }, [doUndo]);
 
-  const focusSection = { couple: 'cover', cover: 'cover', greeting: 'greeting', details: 'details', location: 'location', gallery: 'gallery', story: 'story', schedule: 'schedule', closing: 'closing' }[openPanel];
+  const focusSection = { couple: 'cover', cover: 'cover', greeting: 'greeting', details: 'details', location: 'location', gallery: 'gallery', song: 'cover', story: 'story', schedule: 'schedule', closing: 'closing' }[openPanel];
 
   return (
     <div className={`editor mv-${mobileView}`}>

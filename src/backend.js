@@ -157,6 +157,13 @@ export async function getImage(hash) {
 }
 export const putImage = (hash, data) => set('images', hash, { data });
 
+// Songs are split into <1 MB chunks: audio/{hash}_{i}
+export async function getAudio(id) {
+  const d = await get('audio', id);
+  return d ? d.data : null;
+}
+export const putAudio = (id, data) => set('audio', id, { data });
+
 export async function getToken(token) {
   const d = await get('coupleTokens', token);
   return d ? d.projectId || null : null;

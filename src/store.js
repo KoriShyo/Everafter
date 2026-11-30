@@ -90,6 +90,62 @@ async function externalize(v) {
   imageCache.set(h, v);
   return `fb:${h}`;
 }
+const AUDIO_CHUNK = 700000;
+const audioCache = new Map(); // ref -> playable blob URL
+
+/** Upload a song (data URL) as chunk documents; returns an `fbaudio:<hash>:<chunks>` reference. */
+async function externalizeMusic(m) {
+  if (!m || typeof m.src !== 'string' || !m.src.startsWith('data:')) return m;
+  const h = hashString(m.src);
+  const n = Math.ceil(m.src.length / AUDIO_CHUNK);
+  if (!uploaded.has(`a${h}`)) {
+    for (let i = 0; i < n; i++) await backend.putAudio(`${h}_${i}`, m.src.slice(i * AUDIO_CHUNK, (i + 1) * AUDIO_CHUNK));
+    uploaded.add(`a${h}`);
+  }
+  return { ...m, src: `fbaudio:${h}:${n}` };
+}
+
+async function toBlobUrl(dataUrl) {
+  const blob = await (await fetch(dataUrl)).blob();
+  return URL.createObjectURL(blob);
+}
+
+/** Turn a song source (uploaded reference, data URL or web link) into something an <audio> element can play. */
+export async function loadAudio(src) {
+  if (!src) return '';
+  if (src.startsWith('fbaudio:')) {
+    if (audioCache.has(src)) return audioCache.get(src);
+    const [, h, n] = src.split(':');
+    const parts = await Promise.all(Array.from({ length: Number(n) }, (_, i) => backend.getAudio(`${h}_${i}`)));
+    if (parts.some((x) => !x)) return '';
+    const url = await toBlobUrl(parts.join(''));
+    audioCache.set(src, url);
+    return url;
+  }
+  if (src.startsWith('data:')) {
+    if (!audioCache.has(src)) audioCache.set(src, await toBlobUrl(src));
+    return audioCache.get(src);
+  }
+  return src;
+}
+
+export function songFileToDataUrl(file, maxBytes = 3.5 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    if (!file || !(file.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|ogg)$/i.test(file.name))) {
+      return reject(new Error('Please choose an audio file (MP3 works best).'));
+    }
+    if (file.size > maxBytes) return reject(new Error('That song is larger than 3.5 MB. Try a shorter or smaller MP3.'));
+    const r = new FileReader();
+    r.onload = () => {
+      let d = String(r.result);
+      if (!d.startsWith('data:audio/')) d = d.replace(/^data:[^;,]*/, 'data:audio/mpeg');
+      resolve(d);
+    };
+    r.onerror = () => reject(new Error('That song could not be read.'));
+    r.readAsDataURL(file);
+  });
+}
+
 async function internalize(v) {
   if (typeof v !== 'string' || !v.startsWith('fb:')) return v;
   const h = v.slice(3);
@@ -191,7 +247,8 @@ async function persist(p) {
   const coverPhoto = await externalize(p.content.coverPhoto);
   const gallery = [];
   for (const g of p.content.gallery || []) gallery.push(await externalize(g));
-  await backend.putProject({ ...p, content: { ...p.content, coverPhoto, gallery } });
+  const music = await externalizeMusic(p.content.music);
+  await backend.putProject({ ...p, content: { ...p.content, coverPhoto, gallery, ...(music ? { music } : {}) } });
   if (p.ownerToken) await backend.putToken(p.ownerToken, p.id);
 }
 
