@@ -55,11 +55,31 @@ service cloud.firestore {
                     && request.resource.data.projectId == resource.data.projectId;
       allow delete: if false;
     }
-    // Guest wishes: add-only.
+    // Guest wishes: anyone can add one; only the couple (proved by a marker document, see hiddenWishes) can delete.
     match /wishes/{id} {
       allow get, list: if true;
       allow create: if validWish(request.resource.data) && id.matches(request.resource.data.projectId + '_.*');
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if exists(/databases/$(database)/documents/hiddenWishes/$(id))
+                    && get(/databases/$(database)/documents/hiddenWishes/$(id)).data.projectId == resource.data.projectId;
+    }
+    // Write-only markers: creating one requires the couple's secret link token. Nobody can read them back.
+    match /hiddenWishes/{id} {
+      allow create, update: if request.resource.data.keys().hasOnly(['projectId', 'by'])
+                            && request.resource.data.projectId is string
+                            && request.resource.data.by is string
+                            && id.matches(request.resource.data.projectId + '_.*')
+                            && exists(/databases/$(database)/documents/coupleTokens/$(request.resource.data.by))
+                            && get(/databases/$(database)/documents/coupleTokens/$(request.resource.data.by)).data.projectId == request.resource.data.projectId;
+      allow get, list, delete: if false;
+    }
+    // The couple-link token, readable only by the signed-in owner (so guests can't find it in the public invitation).
+    match /private/{id} {
+      allow get: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if request.auth != null && resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.ownerUid == request.auth.uid;
+      allow list, delete: if false;
     }
     match /audio/{chunk} {
       allow get: if true;

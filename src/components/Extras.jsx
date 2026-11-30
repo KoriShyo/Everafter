@@ -2,7 +2,7 @@
 // and the owner-side RSVP summary.
 import { useEffect, useRef, useState } from 'react';
 import { khDigits, useT } from '../i18n.js';
-import { getPublic, listPublic, putPublic } from '../backend.js';
+import { deleteWish, getPublic, listPublic, putPublic } from '../backend.js';
 import { copyText } from '../store.js';
 import { uid } from '../data.js';
 import '../extras.css';
@@ -463,6 +463,65 @@ export function RsvpSummary({ p }) {
             <p className="field-hint">{t('No replies yet.')}</p>
           )}
         </>
+      ) : null}
+    </section>
+  );
+}
+
+/* ---------- owner side: read and delete guest wishes ---------- */
+export function WishesManager({ p, token }) {
+  const t = useT();
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState('');
+  const [armed, setArmed] = useState('');
+  const load = () => {
+    setError('');
+    listPublic('wishes', p.id)
+      .then((r) => setRows(r.sort((a, b) => (b.at || 0) - (a.at || 0))))
+      .catch(() => setError(t('Wishes could not be loaded.')));
+  };
+  useEffect(load, [p.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const remove = async (w) => {
+    if (armed !== w._id) {
+      setArmed(w._id);
+      setTimeout(() => setArmed((a) => (a === w._id ? '' : a)), 3500);
+      return;
+    }
+    setArmed('');
+    try {
+      await deleteWish(p.id, w._id, token);
+      setRows((prev) => prev.filter((x) => x._id !== w._id));
+    } catch {
+      setError(t('That wish could not be deleted. Please try again.'));
+    }
+  };
+
+  return (
+    <section className="rsvp-sum form-card" aria-labelledby="wish-sum-h">
+      <div className="section-head">
+        <h2 id="wish-sum-h">{t('Wishes from guests')}</h2>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={load}>
+          {t('Refresh')}
+        </button>
+      </div>
+      {error ? <p className="field-error">{error}</p> : null}
+      {rows ? (
+        rows.length ? (
+          <ul className="rsvp-rows wish-owner">
+            {rows.map((w) => (
+              <li key={w._id}>
+                <span className="rsvp-name">{w.name}</span>
+                <button type="button" className={`btn btn-sm ${armed === w._id ? 'btn-danger' : 'btn-ghost'}`} onClick={() => remove(w)}>
+                  {armed === w._id ? t('Tap again to delete') : t('Delete')}
+                </button>
+                <span className="rsvp-msg">{w.message}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="field-hint">{t('No wishes yet.')}</p>
+        )
       ) : null}
     </section>
   );

@@ -77,3 +77,8 @@
 .rsvp-dot.no { background: #c0584f; }
 .rsvp-name em { color: var(--muted); font-style: normal; }
 .rsvp-msg { grid-column: 2; color: var(--muted); font-size: 14px; }
+
+.wish-owner li { grid-template-columns: 1fr auto; }
+.wish-owner .rsvp-msg { grid-column: 1 / -1; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.btn-danger { background: #b3261e; border-color: #b3261e; color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #8f1d17; }

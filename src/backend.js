@@ -150,6 +150,16 @@ export async function listMine(uid) {
   return snap.docs.map((d) => fromDoc(d.data())).filter(Boolean);
 }
 
+/* ---------- private owner data (the couple-link token) — readable only by the signed-in owner ---------- */
+export async function getPrivate(id) {
+  try {
+    return await get('private', id);
+  } catch {
+    return null; // not found / not allowed
+  }
+}
+export const putPrivate = (id, data) => set('private', id, data);
+
 /* ---------- images + couple tokens ---------- */
 export async function getImage(hash) {
   const d = await get('images', hash);
@@ -186,7 +196,7 @@ export async function listPublic(col, projectId) {
       if (k && k.startsWith(prefix)) {
         try {
           const d = JSON.parse(localStorage.getItem(k));
-          if (d && d.projectId === projectId) out.push(d);
+          if (d && d.projectId === projectId) out.push({ ...d, _id: k.slice(prefix.length) });
         } catch {
           /* skip */
         }
@@ -196,5 +206,19 @@ export async function listPublic(col, projectId) {
   }
   const { m, db } = await boot();
   const snap = await m.getDocs(m.query(m.collection(db, col), m.where('projectId', '==', projectId)));
-  return snap.docs.map((d) => d.data());
+  return snap.docs.map((d) => ({ ...d.data(), _id: d.id }));
+}
+
+/**
+ * Delete a guest wish on behalf of the couple. The couple's secret link token is first written to a write-only
+ * marker document; the security rules only allow the delete when that marker proves the token belongs to the project.
+ */
+export async function deleteWish(projectId, wishId, token) {
+  await set('hiddenWishes', wishId, { projectId, by: token });
+  if (!cloud) {
+    localStorage.removeItem(lk('wishes', wishId));
+    return;
+  }
+  const { m, db } = await boot();
+  await m.deleteDoc(m.doc(db, 'wishes', wishId));
 }

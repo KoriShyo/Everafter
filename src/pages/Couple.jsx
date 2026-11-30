@@ -4,7 +4,7 @@ import { useT } from '../i18n.js';
 import { useProjectByOwnerToken } from '../store.js';
 import { CoverThumb, LangSwitch } from '../components/ui.jsx';
 import { DemoNote, GuestManager } from './Guests.jsx';
-import { RsvpSummary } from '../components/Extras.jsx';
+import { RsvpSummary, WishesManager } from '../components/Extras.jsx';
 
 /** The couple's own page: add guests and copy their personal links. No design controls. */
 export default function Couple({ token }) {
@@ -64,6 +64,7 @@ export default function Couple({ token }) {
         <DemoNote />
         <GuestManager p={p} numbered />
         <RsvpSummary p={p} />
+        <WishesManager p={p} token={token} />
       </main>
     </div>
   );

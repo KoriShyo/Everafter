@@ -175,7 +175,10 @@ async function fetchProject(id) {
 
 function putLoaded(projects) {
   const map = new Map(state.data.projects.map((p) => [p.id, p]));
-  projects.forEach((p) => map.set(p.id, p));
+  projects.forEach((p) => {
+    const old = map.get(p.id);
+    map.set(p.id, old && old.ownerToken && !p.ownerToken ? { ...p, ownerToken: old.ownerToken } : p);
+  });
   const data = { ...state.data, projects: [...map.values()] };
   state = { ...state, data, mine: rebuildMine(data) };
   emit();
@@ -191,9 +194,12 @@ export async function loadProject(id) {
 }
 
 /** Resolve a couple (owner) link token to its project. */
+const tokenToId = new Map();
 export async function loadByOwnerToken(token) {
   const id = await backend.getToken(token);
-  return id ? loadProject(id) : null;
+  if (!id) return null;
+  tokenToId.set(token, id);
+  return loadProject(id);
 }
 
 let minePromise;
@@ -203,7 +209,16 @@ export function loadMine() {
     const uid = uid_;
     minePromise = (async () => {
       const mine = await backend.listMine(uid);
-      const hydrated = await Promise.all(mine.map((p) => hydrate(p)));
+      const hydrated = await Promise.all(
+        mine.map(async (p0) => {
+          const p = await hydrate(p0);
+          const priv = await backend.getPrivate(p.id);
+          if (priv && priv.ownerToken) return { ...p, ownerToken: priv.ownerToken };
+          if (p.ownerToken) dirty.add(p.id); // legacy: token was in the public document — re-save to move it
+          return p;
+        }),
+      );
+      if (dirty.size) scheduleSave();
       const seededKey = `everafter.seeded.${uid}`;
       let seeded = false;
       try {
@@ -253,8 +268,13 @@ async function persist(p) {
   for (const g of p.content.gallery || []) gallery.push(await externalize(g));
   const music = await externalizeMusic(p.content.music);
   const gift = p.content.gift ? { ...p.content.gift, qr: await externalize(p.content.gift.qr) } : p.content.gift;
-  await backend.putProject({ ...p, content: { ...p.content, coverPhoto, gallery, ...(music ? { music } : {}), ...(gift ? { gift } : {}) } });
-  if (p.ownerToken) await backend.putToken(p.ownerToken, p.id);
+  // the couple-link token is a secret: it never goes into the publicly readable invitation document
+  const { ownerToken, ...pub } = p;
+  await backend.putProject({ ...pub, content: { ...p.content, coverPhoto, gallery, ...(music ? { music } : {}), ...(gift ? { gift } : {}) } });
+  if (ownerToken) {
+    await backend.putPrivate(p.id, { ownerUid: p.ownerUid, ownerToken });
+    await backend.putToken(ownerToken, p.id);
+  }
 }
 
 async function flush() {
@@ -440,7 +460,10 @@ export function resetOwnerToken(id) {
   return token;
 }
 export const useProjectByOwnerToken = (token) =>
-  useStore((s) => (token ? s.data.projects.find((p) => p.ownerToken === token) : undefined));
+  useStore((s) => {
+    const id = token && tokenToId.get(token);
+    return id ? s.data.projects.find((p) => p.id === id) : undefined;
+  });
 
 export function setInviteLang(id, lang) {
   updateProject(
