@@ -54,8 +54,34 @@ function hashString(str) {
   return `${(h2 >>> 0).toString(36)}${(h1 >>> 0).toString(36)}${str.length.toString(36)}`;
 }
 
+/** Re-compress a photo that is too big for one Firestore document (1 MB). */
+function shrinkDataUrl(src, limit = 850000) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      let scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      let q = 0.8;
+      let out = src;
+      for (let i = 0; i < 8; i++) {
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', q);
+        if (out.length <= limit) break;
+        scale *= 0.8;
+        q = Math.max(0.5, q - 0.05);
+      }
+      resolve(out);
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+}
+
 async function externalize(v) {
   if (typeof v !== 'string' || !v.startsWith('data:')) return v;
+  if (v.length > 900000) v = await shrinkDataUrl(v);
   const h = hashString(v);
   if (!uploaded.has(h)) {
     await backend.putImage(h, v);
@@ -186,9 +212,11 @@ async function flush() {
     state = { ...state, save: { status: 'saved', at: Date.now(), error: '' } };
   } catch (e) {
     failed = true;
+    console.error('Save failed:', e);
     ids.forEach((id) => dirty.add(id));
     dead.forEach(([id, p]) => tombstones.set(id, p));
     const tooBig = e && /too large|exceeds|size/i.test(String(e.message || ''));
+    const denied = e && (e.code === 'permission-denied' || /permission/i.test(String(e.message || '')));
     state = {
       ...state,
       save: {
@@ -196,7 +224,9 @@ async function flush() {
         at: state.save.at,
         error: tooBig
           ? 'A photo is too large to save online — try a smaller one.'
-          : 'Changes could not be saved — check your internet connection.',
+          : denied
+            ? 'Changes could not be saved — please sign out and sign in again.'
+            : 'Changes could not be saved — check your internet connection.',
       },
     };
   }

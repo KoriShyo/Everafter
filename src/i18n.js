@@ -93,6 +93,7 @@ const KM = {
   'Not saved': 'មិនទាន់រក្សាទុក',
   'Not saved yet': 'មិនទាន់រក្សាទុក',
   'A photo is too large to save online — try a smaller one.': 'រូបថតមួយធំពេកមិនអាចរក្សាទុកលើអ៊ីនធឺណិតបានទេ — សូមសាកល្បងរូបតូចជាងនេះ។',
+  'Changes could not be saved — please sign out and sign in again.': 'មិនអាចរក្សាទុកការផ្លាស់ប្តូរបានទេ — សូមចាកចេញ រួចចូលគណនីម្តងទៀត។',
   'Changes could not be saved — check your internet connection.': 'មិនអាចរក្សាទុកការផ្លាស់ប្តូរបានទេ — សូមពិនិត្យអ៊ីនធឺណិតរបស់អ្នក។',
   'Close design controls': 'បិទការកំណត់រចនា',
   'Back to all invitations': 'ត្រឡប់ទៅលិខិតអញ្ជើញទាំងអស់',

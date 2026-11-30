@@ -26,7 +26,9 @@ service cloud.firestore {
     match /images/{hash} {
       allow get: if true;
       allow create: if request.auth != null && request.resource.data.data.size() < 1000000;
-      allow update, delete, list: if false;
+      // re-saving an identical photo is harmless (happens on retries); changing one is not allowed
+      allow update: if request.auth != null && request.resource.data.data == resource.data.data;
+      allow delete, list: if false;
     }
     match /coupleTokens/{token} {
       allow get: if true;
