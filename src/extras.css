@@ -1,0 +1,79 @@
+/* ---------- scroll hint + progress ---------- */
+.cover-wrap { position: relative; }
+.scroll-hint {
+  position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 6;
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  padding: 4px 14px 1px; border-radius: 999px;
+  background: rgba(24, 18, 18, .5); color: #fff; backdrop-filter: blur(6px);
+  font: 500 10px/1.2 var(--f-body, sans-serif); letter-spacing: .24em; text-transform: uppercase;
+  pointer-events: none; transition: opacity 300ms ease;
+}
+.scroll-hint svg { width: 16px; height: 16px; margin-top: -2px; animation: scrollNudge 1.6s ease-in-out infinite; }
+.scroll-hint.is-gone { opacity: 0; }
+@keyframes scrollNudge { 0%, 100% { transform: translateY(-2px); opacity: .6; } 50% { transform: translateY(3px); opacity: 1; } }
+.scroll-progress { position: sticky; top: 0; height: 3px; z-index: 45; pointer-events: none; }
+.scroll-progress i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent); }
+@media (prefers-reduced-motion: reduce) { .scroll-hint svg { width: 16px; height: 16px; margin-top: -2px; animation: none; } }
+
+/* ---------- countdown ---------- */
+.cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 460px; margin: 6px auto 0; text-align: center; }
+.cd-box { padding: 16px 4px 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); display: grid; gap: 4px; }
+.cd-num { font-family: var(--f-display); font-size: clamp(28px, 8cqw, 44px); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.cd-label { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--soft); }
+.cd-today { text-align: center; font-family: var(--f-display); font-size: 28px; color: var(--accent); margin: 10px 0 0; }
+
+/* ---------- calendar buttons ---------- */
+.cal-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; }
+
+/* ---------- RSVP + wishes forms ---------- */
+.xf { display: grid; gap: 14px; max-width: 460px; margin: 6px auto 0; text-align: left; }
+.xf-field { display: grid; gap: 6px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+.xf input, .xf textarea, .xf select {
+  width: 100%; font: inherit; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: 12px 14px; min-height: 46px;
+}
+.xf textarea { resize: vertical; line-height: 1.5; }
+.xf input:focus-visible, .xf textarea:focus-visible, .xf select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.xf-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.xf-choice button {
+  min-height: 52px; padding: 8px 10px; border: 1px solid var(--line); background: transparent; color: var(--ink);
+  font: inherit; font-size: 14px; line-height: 1.3; cursor: pointer; transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.xf-choice button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.xf-send { justify-content: center; cursor: pointer; background: transparent; font-family: inherit; }
+.xf-send:disabled { opacity: .5; cursor: not-allowed; }
+.xf-error { color: #b3261e; font-size: 14px; margin: 0; }
+.xf-ok { color: var(--accent); font-size: 14px; margin: 0; }
+.xf-note { font-size: 12px; color: var(--soft); text-align: center; margin: 0; }
+.xf-done { text-align: center; justify-items: center; }
+.xf-done p { font-family: var(--f-display); font-size: 22px; line-height: 1.4; margin: 0; }
+.xf-done .inv-btn { background: transparent; cursor: pointer; font-family: inherit; }
+
+.wish-list { list-style: none; padding: 0; margin: 28px auto 0; max-width: 460px; display: grid; gap: 14px; max-height: 420px; overflow-y: auto; }
+.wish-list li { border-left: 2px solid var(--accent); padding: 4px 0 4px 14px; }
+.wish-msg { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wish-by { margin: 4px 0 0; font-size: 13px; color: var(--soft); }
+.wish-none { border: 0 !important; padding: 0 !important; text-align: center; color: var(--soft); }
+
+/* ---------- gift ---------- */
+.gift { display: grid; gap: 18px; justify-items: center; text-align: center; max-width: 460px; margin: 6px auto 0; }
+.gift-note { margin: 0; color: var(--soft); }
+.gift-qr { width: min(260px, 70%); height: auto; background: #fff; padding: 10px; border: 1px solid var(--line); }
+.gift-info { margin: 0; display: grid; gap: 10px; }
+.gift-info dt { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--soft); }
+.gift-info dd { margin: 2px 0 0; font-size: 18px; }
+.gift-number { font-family: var(--f-display); font-size: 24px !important; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.gift .inv-btn { background: transparent; cursor: pointer; font-family: inherit; }
+
+/* ---------- owner: RSVP summary ---------- */
+.rsvp-sum { margin: 24px 0; padding: 20px 22px; }
+.rsvp-sum .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rsvp-totals { margin: 0 0 12px; color: var(--muted); }
+.rsvp-totals strong { color: var(--ink); font-size: 20px; }
+.rsvp-rows { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; max-height: 360px; overflow-y: auto; }
+.rsvp-rows li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); }
+.rsvp-dot { width: 9px; height: 9px; border-radius: 50%; background: #9a948c; }
+.rsvp-dot.yes { background: #3f8f5a; }
+.rsvp-dot.no { background: #c0584f; }
+.rsvp-name em { color: var(--muted); font-style: normal; }
+.rsvp-msg { grid-column: 2; color: var(--muted); font-size: 14px; }

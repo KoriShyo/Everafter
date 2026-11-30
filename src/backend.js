@@ -169,3 +169,32 @@ export async function getToken(token) {
   return d ? d.projectId || null : null;
 }
 export const putToken = (token, projectId) => set('coupleTokens', token, { projectId: projectId || null });
+
+/* ---------- public guest-written documents (RSVPs, wishes) ---------- */
+export async function getPublic(col, id) {
+  return get(col, id);
+}
+export const putPublic = (col, id, data) => set(col, id, data);
+
+/** All documents in `col` for one invitation (sorted by the caller). */
+export async function listPublic(col, projectId) {
+  if (!cloud) {
+    const out = [];
+    const prefix = `everafter.local.${col}.`;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) {
+        try {
+          const d = JSON.parse(localStorage.getItem(k));
+          if (d && d.projectId === projectId) out.push(d);
+        } catch {
+          /* skip */
+        }
+      }
+    }
+    return out;
+  }
+  const { m, db } = await boot();
+  const snap = await m.getDocs(m.query(m.collection(db, col), m.where('projectId', '==', projectId)));
+  return snap.docs.map((d) => d.data());
+}

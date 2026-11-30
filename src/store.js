@@ -159,8 +159,12 @@ async function internalize(v) {
 }
 async function hydrate(p) {
   const c = p.content;
-  const [coverPhoto, gallery] = await Promise.all([internalize(c.coverPhoto), Promise.all((c.gallery || []).map(internalize))]);
-  return { ...p, content: { ...c, coverPhoto, gallery: gallery.filter(Boolean) } };
+  const [coverPhoto, gallery, qr] = await Promise.all([
+    internalize(c.coverPhoto),
+    Promise.all((c.gallery || []).map(internalize)),
+    c.gift ? internalize(c.gift.qr) : '',
+  ]);
+  return { ...p, content: { ...c, coverPhoto, gallery: gallery.filter(Boolean), ...(c.gift ? { gift: { ...c.gift, qr } } : {}) } };
 }
 
 /* ---------- loading ---------- */
@@ -248,7 +252,8 @@ async function persist(p) {
   const gallery = [];
   for (const g of p.content.gallery || []) gallery.push(await externalize(g));
   const music = await externalizeMusic(p.content.music);
-  await backend.putProject({ ...p, content: { ...p.content, coverPhoto, gallery, ...(music ? { music } : {}) } });
+  const gift = p.content.gift ? { ...p.content.gift, qr: await externalize(p.content.gift.qr) } : p.content.gift;
+  await backend.putProject({ ...p, content: { ...p.content, coverPhoto, gallery, ...(music ? { music } : {}), ...(gift ? { gift } : {}) } });
   if (p.ownerToken) await backend.putToken(p.ownerToken, p.id);
 }
 

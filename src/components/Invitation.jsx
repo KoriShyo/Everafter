@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FONT_PAIRS, formatDate, formatTime, initials, isValidUrl, localizeContent } from '../data.js';
+import { CalendarButtons, CountdownSection, GiftSection, RsvpSection, ScrollHint, ScrollProgress, WishesSection, countdownVisible } from './Extras.jsx';
+import { FONT_PAIRS, fullSections, formatDate, formatTime, initials, isValidUrl, localizeContent } from '../data.js';
 import { inv } from '../i18n.js';
 import { loadAudio, prefersReducedMotion } from '../store.js';
 import '../invitation.css';
@@ -632,10 +633,12 @@ function hasContent(p, key) {
   if (key === 'schedule') return c.schedule.length > 0;
   if (key === 'gallery') return c.gallery.length > 0;
   if (key === 'location') return !!(c.venueName || c.venueAddress || isValidUrl(c.mapUrl));
+  if (key === 'countdown') return countdownVisible(c);
+  if (key === 'gift') return !!(c.gift && (c.gift.qr || c.gift.accountNumber));
   return true;
 }
 
-function Section({ p, sectionKey, index, guestName, L, lang }) {
+function Section({ p, sectionKey, index, guestName, guestId, live, L, lang }) {
   const c = p.content;
   if (!hasContent(p, sectionKey)) return null;
   const common = { className: `sec sec-${sectionKey} rv`, 'data-sec': sectionKey };
@@ -668,9 +671,20 @@ function Section({ p, sectionKey, index, guestName, L, lang }) {
               </div>
             ))}
           </dl>
+          <CalendarButtons p={p} L={L} />
         </section>
       );
     }
+    case 'countdown':
+      return <CountdownSection p={p} L={L} lang={lang} common={common} head={<SectionHead p={p} index={index} label={L('countdownLabel')} title={L('countdownTitle')} />} />;
+    case 'rsvp':
+      return (
+        <RsvpSection p={p} L={L} common={common} live={live} guestId={guestId} guestName={guestName} head={<SectionHead p={p} index={index} label={L('rsvpLabel')} title={L('rsvpTitle')} />} />
+      );
+    case 'gift':
+      return <GiftSection p={p} L={L} common={common} head={<SectionHead p={p} index={index} label={L('giftLabel')} title={L('giftTitle')} />} />;
+    case 'wishes':
+      return <WishesSection p={p} L={L} common={common} live={live} head={<SectionHead p={p} index={index} label={L('wishesLabel')} title={L('wishesTitle')} />} />;
     case 'story':
       return (
         <section {...common}>
@@ -1252,7 +1266,7 @@ function MusicButton({ playing, onClick, L, title }) {
   );
 }
 
-export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKey = 0, startOpen = false, coverOnly = false, lang: langProp, musicCtl = null, onPhase }) {
+export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKey = 0, startOpen = false, coverOnly = false, lang: langProp, musicCtl = null, onPhase, live = false, guestId = null }) {
   const lang = langProp || p.design.lang || 'en';
   const L = (key, vars) => inv(lang, key, vars);
   // typed text in the language being shown (falls back to the main language)
@@ -1308,7 +1322,7 @@ export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKe
   });
 
   const royal = p.design.opening === 'royal';
-  const sections = p.design.sections.filter((s) => s.visible && hasContent(p, s.key));
+  const sections = fullSections(p.design.sections).filter((s) => s.visible && hasContent(p, s.key));
   let n = 0;
 
   return (
@@ -1325,10 +1339,14 @@ export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKe
       {!musicCtl ? own.audioEl : null}
       <div className="inv-body" key={`${p.template}-${lang}`}>
         {!musicCtl && music && own.ready && phase === 'open' ? <MusicButton playing={own.playing} onClick={own.toggle} L={L} title={music.title} /> : null}
-        <Cover p={p} guestName={guestName} L={L} lang={lang} />
+        {!coverOnly && phase === 'open' ? <ScrollProgress root={scrollRoot} /> : null}
+        <div className="cover-wrap">
+          <Cover p={p} guestName={guestName} L={L} lang={lang} />
+          {!coverOnly ? <ScrollHint root={scrollRoot} L={L} /> : null}
+        </div>
         {!coverOnly &&
           sections.map((s) => {
-            const el = <Section key={s.key} p={p} sectionKey={s.key} index={n} guestName={guestName} L={L} lang={lang} />;
+            const el = <Section key={s.key} p={p} sectionKey={s.key} index={n} guestName={guestName} guestId={guestId} live={live} L={L} lang={lang} />;
             if (s.key !== 'closing' && s.key !== 'greeting') n += 1;
             return el;
           })}

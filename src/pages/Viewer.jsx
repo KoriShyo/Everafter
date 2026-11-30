@@ -74,7 +74,7 @@ export default function Viewer({ id, guestId }) {
           </button>
         </div>
         <div className="inv-frame viewer-frame" ref={frame}>
-          <Invitation p={p} guestName={guest?.name} scrollRoot={frame} lang={current} musicCtl={music} onPhase={(ph) => setOpened(ph === 'open')} />
+          <Invitation p={p} guestName={guest?.name} scrollRoot={frame} lang={current} live guestId={guest?.id} musicCtl={music} onPhase={(ph) => setOpened(ph === 'open')} />
         </div>
       </div>
     </div>

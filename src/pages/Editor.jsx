@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BACKGROUNDS, contrast, designForTemplate, fieldIn, FONT_PAIRS, isValidUrl, mainLang, scheduleIn, SECTION_LABELS, TEMPLATES, TR_FIELDS, uid } from '../data.js';
+import { BACKGROUNDS, contrast, designForTemplate, fieldIn, FONT_PAIRS, fullSections, isValidUrl, mainLang, scheduleIn, SECTION_LABELS, TEMPLATES, TR_FIELDS, uid } from '../data.js';
 import { useT } from '../i18n.js';
 import {
   imageFileToDataUrl,
@@ -129,6 +129,19 @@ function ContentPanels({ p, openPanel, setOpenPanel, editLang, setEditLang }) {
       setContent(p.id, { music: { src, title: c.music?.title || file.name.replace(/\.[^.]+$/, ''), name: file.name } }, null);
     } catch (e) {
       setSongError(t(e.message));
+    }
+    setBusy('');
+  };
+  const gift = c.gift || {};
+  const setGift = (patch, group) => setContent(p.id, { gift: { ...gift, ...patch } }, group);
+  const handleQr = async ([file]) => {
+    if (!file) return;
+    setBusy('qr');
+    setPhotoError('');
+    try {
+      setGift({ qr: await imageFileToDataUrl(file, 1000, 0.92) }, null);
+    } catch (e) {
+      setPhotoError(t(e.message));
     }
     setBusy('');
   };
@@ -273,6 +286,36 @@ function ContentPanels({ p, openPanel, setOpenPanel, editLang, setEditLang }) {
           </p>
         ) : null}
       </Panel>
+      <Panel id="gift" title={t('Gift / KHQR')} summary={gift.qr || gift.accountNumber ? t('Shown') : t('Hidden')} open={openPanel === 'gift'} onToggle={() => toggle('gift')}>
+        <div className="photo-row">
+          {gift.qr ? <img className="mini-photo" src={gift.qr} alt="QR" /> : <span className="mini-photo empty">QR</span>}
+          <div className="photo-row-actions">
+            <PhotoPicker label={gift.qr ? t('Replace QR code') : t('Upload QR code')} onFile={handleQr} busy={busy === 'qr'} />
+            {gift.qr ? (
+              <button type="button" className="btn btn-sm btn-text" onClick={() => setGift({ qr: '' }, null)}>
+                {t('Remove')}
+              </button>
+            ) : null}
+          </div>
+        </div>
+        <Field id="e-gbank" label={t('Bank name')}>
+          <input id="e-gbank" value={gift.bank || ''} onChange={(e) => setGift({ bank: e.target.value }, 'gift-bank')} placeholder="ABA, Wing, ACLEDA…" />
+        </Field>
+        <Field id="e-gname" label={t('Account name')}>
+          <input id="e-gname" value={gift.accountName || ''} onChange={(e) => setGift({ accountName: e.target.value }, 'gift-name')} />
+        </Field>
+        <Field id="e-gnum" label={t('Account number')}>
+          <input id="e-gnum" inputMode="numeric" value={gift.accountNumber || ''} onChange={(e) => setGift({ accountNumber: e.target.value }, 'gift-num')} />
+        </Field>
+        <Field id="e-gnote" label={t('Short message (optional)')} hint={t('Guests can scan the code or copy the number. Leave everything empty to hide this section.')}>
+          <textarea id="e-gnote" rows={3} value={gift.note || ''} onChange={(e) => setGift({ note: e.target.value }, 'gift-note')} />
+        </Field>
+        {photoError ? (
+          <p className="field-error" role="alert">
+            {photoError}
+          </p>
+        ) : null}
+      </Panel>
       <Panel id="story" title={t('Our story')} open={openPanel === 'story'} onToggle={() => toggle('story')}>
         <TextInput p={p} k="storyTitle" label={t('Heading')} />
         <TextInput p={p} k="story" label={t('Story')} multiline={6} hint={t('Leave empty to hide this section.')} />
@@ -334,13 +377,14 @@ function DesignControls({ p }) {
   const d = p.design;
   const pal = d.palette;
   const listRef = useRef(null);
-  useFlip(listRef, [d.sections.map((s) => s.key).join()]);
+  const secs = fullSections(d.sections);
+  useFlip(listRef, [secs.map((s) => s.key).join()]);
 
   const setPalette = (patch, group = 'palette') => setDesign(p.id, { palette: { ...pal, ...patch } }, group);
   const move = (i, delta) => {
     const j = i + delta;
-    if (j < 0 || j >= d.sections.length) return;
-    const next = [...d.sections];
+    if (j < 0 || j >= secs.length) return;
+    const next = [...secs];
     [next[i], next[j]] = [next[j], next[i]];
     setDesign(p.id, { sections: next }, null);
     requestAnimationFrame(() => listRef.current?.querySelector(`[data-key="${next[j].key}"] .mv-${delta < 0 ? 'up' : 'down'}`)?.focus());
@@ -495,7 +539,7 @@ function DesignControls({ p }) {
         <h3>{t('Sections')}</h3>
         <p className="field-hint">{t('The cover always comes first. Reorder or hide the rest.')}</p>
         <ul className="sec-list" ref={listRef}>
-          {d.sections.map((s, i) => {
+          {secs.map((s, i) => {
             const label = t(SECTION_LABELS[s.key]);
             return (
               <li key={s.key} data-key={s.key} className={s.visible ? '' : 'off'}>
@@ -503,7 +547,7 @@ function DesignControls({ p }) {
                   <input
                     type="checkbox"
                     checked={s.visible}
-                    onChange={() => setDesign(p.id, { sections: d.sections.map((x) => (x.key === s.key ? { ...x, visible: !x.visible } : x)) }, null)}
+                    onChange={() => setDesign(p.id, { sections: secs.map((x) => (x.key === s.key ? { ...x, visible: !x.visible } : x)) }, null)}
                   />
                   <span>{label}</span>
                 </label>
@@ -511,7 +555,7 @@ function DesignControls({ p }) {
                   <button type="button" className="icon-btn sm mv-up" aria-label={t('Move {s} up', { s: label })} disabled={i === 0} onClick={() => move(i, -1)}>
                     <Icon name="up" size={15} />
                   </button>
-                  <button type="button" className="icon-btn sm mv-down" aria-label={t('Move {s} down', { s: label })} disabled={i === d.sections.length - 1} onClick={() => move(i, 1)}>
+                  <button type="button" className="icon-btn sm mv-down" aria-label={t('Move {s} down', { s: label })} disabled={i === secs.length - 1} onClick={() => move(i, 1)}>
                     <Icon name="down" size={15} />
                   </button>
                 </span>

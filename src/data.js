@@ -161,11 +161,38 @@ export const SECTION_LABELS = {
   gallery: 'Gallery',
   location: 'Map & directions',
   closing: 'Closing note',
+  countdown: 'Countdown',
+  rsvp: 'RSVP',
+  gift: 'Gift / KHQR',
+  wishes: 'Guest wishes',
 };
 
-export const DEFAULT_SECTIONS = ['greeting', 'details', 'story', 'schedule', 'gallery', 'location', 'closing'].map(
-  (key) => ({ key, visible: true }),
-);
+export const DEFAULT_SECTIONS = [
+  'greeting',
+  'countdown',
+  'details',
+  'story',
+  'schedule',
+  'gallery',
+  'location',
+  'rsvp',
+  'gift',
+  'wishes',
+  'closing',
+].map((key) => ({ key, visible: true }));
+
+/** Older invitations don't list the newer sections; add any that are missing in their default place. */
+export function fullSections(sections) {
+  const out = [...sections];
+  DEFAULT_SECTIONS.forEach((d, i) => {
+    if (out.some((s) => s.key === d.key)) return;
+    // insert before the first existing section that comes after it by default
+    const later = DEFAULT_SECTIONS.slice(i + 1).map((x) => x.key);
+    const at = out.findIndex((s) => later.includes(s.key));
+    out.splice(at < 0 ? out.length : at, 0, { ...d });
+  });
+  return out;
+}
 
 export function uid(len = 12) {
   const chars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';

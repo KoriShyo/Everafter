@@ -3,6 +3,7 @@ import { coupleLink, coupleName, guestLink, uid } from '../data.js';
 import { inv, useT } from '../i18n.js';
 import { copyText, ensureOwnerToken, resetOwnerToken, setGuests, setStatus, toast } from '../store.js';
 import { Icon } from '../components/ui.jsx';
+import { RsvpSummary } from '../components/Extras.jsx';
 
 const enc = encodeURIComponent;
 
@@ -506,6 +507,8 @@ export default function Guests({ p }) {
 
       <OwnerLinkCard p={p} />
       <DemoNote />
+
+      <RsvpSummary p={p} />
 
       <details className="optional-guests">
         <summary>

@@ -7,6 +7,23 @@ rules_version = '2';
 // - Nothing is ever deleted (the app flags invitations as deleted instead).
 service cloud.firestore {
   match /databases/{database}/documents {
+    function validRsvp(d) {
+      return d.keys().hasOnly(['projectId', 'guestId', 'name', 'status', 'count', 'message', 'at'])
+          && d.projectId is string && d.projectId.size() > 0 && d.projectId.size() < 40
+          && d.guestId is string && d.guestId.size() < 40
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+          && d.status in ['yes', 'no']
+          && d.count is int && d.count >= 0 && d.count <= 20
+          && d.message is string && d.message.size() <= 500
+          && d.at is int;
+    }
+    function validWish(d) {
+      return d.keys().hasOnly(['projectId', 'name', 'message', 'at'])
+          && d.projectId is string && d.projectId.size() > 0 && d.projectId.size() < 40
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+          && d.message is string && d.message.size() > 0 && d.message.size() <= 500
+          && d.at is int;
+    }
     match /projects/{id} {
       allow get: if true;
       allow list: if request.auth != null && resource.data.ownerUid == request.auth.uid;
@@ -29,6 +46,20 @@ service cloud.firestore {
       // re-saving an identical photo is harmless (happens on retries); changing one is not allowed
       allow update: if request.auth != null && request.resource.data.data == resource.data.data;
       allow delete, list: if false;
+    }
+    // Guest replies: anyone with the invitation link may write one reply (identified by its id); nothing can be deleted.
+    match /rsvps/{id} {
+      allow get, list: if true;
+      allow create: if validRsvp(request.resource.data) && id.matches(request.resource.data.projectId + '_.*');
+      allow update: if validRsvp(request.resource.data)
+                    && request.resource.data.projectId == resource.data.projectId;
+      allow delete: if false;
+    }
+    // Guest wishes: add-only.
+    match /wishes/{id} {
+      allow get, list: if true;
+      allow create: if validWish(request.resource.data) && id.matches(request.resource.data.projectId + '_.*');
+      allow update, delete: if false;
     }
     match /audio/{chunk} {
       allow get: if true;
