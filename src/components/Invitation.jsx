@@ -1165,27 +1165,94 @@ function useAudioSrc(src) {
   return url;
 }
 
+/**
+ * Background song controller. Browsers only allow sound after a tap, so with `autoStart` it tries to play at once and,
+ * if blocked, starts on the guest's first tap/click anywhere (e.g. "Open invitation").
+ */
+export function useMusic(src, { autoStart = false } = {}) {
+  const url = useAudioSrc(src);
+  const audioRef = useRef(null);
+  const want = useRef(false);
+  const muted = useRef(false); // the guest turned it off themselves
+  const [playing, setPlaying] = useState(false);
+
+  const play = () => {
+    if (muted.current) return;
+    want.current = true;
+    if (audioRef.current) audioRef.current.play().catch(() => {});
+  };
+  const toggle = () => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (a.paused) {
+      muted.current = false;
+      play();
+    } else {
+      muted.current = true;
+      want.current = false;
+      a.pause();
+    }
+  };
+  const reset = () => {
+    want.current = false;
+    muted.current = false;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  };
+
+  useEffect(() => {
+    if (url && want.current && audioRef.current) audioRef.current.play().catch(() => {});
+  }, [url]);
+
+  useEffect(() => {
+    if (!autoStart || !url || !audioRef.current) return undefined;
+    const events = ['click', 'touchend', 'keydown'];
+    let go;
+    const off = () => go && events.forEach((e) => document.removeEventListener(e, go, true));
+    const arm = () => {
+      go = () => {
+        off();
+        play();
+      };
+      events.forEach((e) => document.addEventListener(e, go, true));
+    };
+    audioRef.current.play().then(() => (want.current = true), arm);
+    return off;
+  }, [autoStart, url]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const audioEl = url ? <audio ref={audioRef} src={url} loop preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} /> : null;
+  return { audioEl, playing, ready: Boolean(url), play, toggle, reset };
+}
+
+export function MusicIcon({ playing }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
+      {playing ? (
+        <>
+          <path d="M15.5 9a4 4 0 0 1 0 6" />
+          <path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
+        </>
+      ) : (
+        <path d="M16 9.5l5 5M21 9.5l-5 5" />
+      )}
+    </svg>
+  );
+}
+
 function MusicButton({ playing, onClick, L, title }) {
   return (
     <div className="music-dock">
       <button type="button" className={`music-btn ${playing ? 'is-playing' : ''}`} onClick={onClick} aria-pressed={playing} aria-label={playing ? L('musicPause') : L('musicPlay')} title={title || undefined}>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
-          {playing ? (
-            <>
-              <path d="M15.5 9a4 4 0 0 1 0 6" />
-              <path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
-            </>
-          ) : (
-            <path d="M16 9.5l5 5M21 9.5l-5 5" />
-          )}
-        </svg>
+        <MusicIcon playing={playing} />
       </button>
     </div>
   );
 }
 
-export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKey = 0, startOpen = false, coverOnly = false, lang: langProp }) {
+export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKey = 0, startOpen = false, coverOnly = false, lang: langProp, musicCtl = null, onPhase }) {
   const lang = langProp || p.design.lang || 'en';
   const L = (key, vars) => inv(lang, key, vars);
   // typed text in the language being shown (falls back to the main language)
@@ -1194,35 +1261,15 @@ export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKe
   const rootRef = useRef(null);
   const timers = useRef([]);
   const music = !coverOnly && p.content.music && p.content.music.src ? p.content.music : null;
-  const audioSrc = useAudioSrc(music && music.src);
-  const audioRef = useRef(null);
-  const wantPlay = useRef(false);
-  const [playing, setPlaying] = useState(false);
-  const playMusic = () => {
-    wantPlay.current = true;
-    const a = audioRef.current;
-    if (a) a.play().catch(() => {});
-  };
-  const toggleMusic = () => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (a.paused) playMusic();
-    else {
-      wantPlay.current = false;
-      a.pause();
-    }
-  };
+  const own = useMusic(!musicCtl && music ? music.src : null);
+  const ctl = musicCtl || own;
   useEffect(() => {
-    if (audioSrc && wantPlay.current && audioRef.current) audioRef.current.play().catch(() => {});
-  }, [audioSrc]);
+    if (onPhase) onPhase(phase);
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     timers.current.forEach(clearTimeout);
-    wantPlay.current = false;
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-    }
+    ctl.reset();
     setPhase(envelope && !startOpen ? 'closed' : 'open');
     if (scrollRoot?.current) scrollRoot.current.scrollTop = 0;
   }, [replayKey, envelope]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1231,7 +1278,7 @@ export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKe
 
   const open = () => {
     if (phase !== 'closed') return;
-    if (music) playMusic(); // opening the envelope is the tap that lets browsers start audio
+    if (music) ctl.play(); // opening the envelope is the tap that lets browsers start audio
     if (prefersReducedMotion()) {
       setPhase('open');
       return;
@@ -1275,9 +1322,9 @@ export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKe
       {envelope && phase !== 'open' ? (
         royal ? <RoyalOpening p={p} guestName={guestName} phase={phase} onOpen={open} L={L} /> : <Envelope p={p} guestName={guestName} phase={phase} onOpen={open} L={L} />
       ) : null}
-      {audioSrc ? <audio ref={audioRef} src={audioSrc} loop preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} /> : null}
+      {!musicCtl ? own.audioEl : null}
       <div className="inv-body" key={`${p.template}-${lang}`}>
-        {music && audioSrc && phase === 'open' ? <MusicButton playing={playing} onClick={toggleMusic} L={L} title={music.title} /> : null}
+        {!musicCtl && music && own.ready && phase === 'open' ? <MusicButton playing={own.playing} onClick={own.toggle} L={L} title={music.title} /> : null}
         <Cover p={p} guestName={guestName} L={L} lang={lang} />
         {!coverOnly &&
           sections.map((s) => {
