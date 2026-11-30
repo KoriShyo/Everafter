@@ -359,6 +359,8 @@ const KM = {
   'You are writing the main version. Switch to add the other language.': 'អ្នកកំពុងសរសេរកំណែចម្បង។ ប្តូរដើម្បីបន្ថែមភាសាមួយទៀត។',
   'You are writing the {lang} version. Empty fields show the main-language text.': 'អ្នកកំពុងសរសេរកំណែ {lang}។ ប្រអប់ដែលទទេនឹងបង្ហាញអក្សរភាសាចម្បង។',
   'Date, time, map and photos are shared by both languages.': 'កាលបរិច្ឆេទ ម៉ោង ផែនទី និងរូបថត ប្រើរួមគ្នាសម្រាប់ភាសាទាំងពីរ។',
+  'Opening screen': 'ផ្ទាំងបើកដំបូង',
+  'Royal frame': 'ស៊ុមរាជវង្ស',
   // send flow
   'Send to couple': 'ផ្ញើទៅម្ចាស់មង្គលការ',
   'Next: send to couple': 'បន្ទាប់៖ ផ្ញើទៅម្ចាស់មង្គលការ',

@@ -37,7 +37,7 @@
 /* ---------- heading & button ---------- */
 .inv .env-wrap { position: relative; gap: 30px; }
 .inv .env-for-label { font-family: var(--f-display); color: var(--gold); font-size: 14px; letter-spacing: .34em; text-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
-.inv.lang-km .env-for-label { font-family: 'Moul', var(--f-display); font-size: clamp(22px, 6.4cqw, 32px); letter-spacing: 0; line-height: 1.7; }
+.inv.lang-km .env-for-label { font-family: 'Moulpali', 'Moul', var(--f-display); font-size: clamp(22px, 6.4cqw, 32px); letter-spacing: 0; line-height: 1.7; }
 .inv .env-for-name { color: var(--ink); }
 .inv .env-open {
   min-width: 210px; padding: 16px 34px; border-radius: 12px;
@@ -111,7 +111,7 @@
 .inv .env-card::after { inset: 7px; border: 1px solid rgba(184, 137, 63, .75); }
 .inv .env-card::before { content: ""; position: absolute; inset: 11px; border: 1px solid rgba(184, 137, 63, .35); pointer-events: none; }
 .inv .env-card-k { color: #9A7230; }
-.inv.lang-km .env-card-k { font-family: 'Moul', var(--f-display); font-size: 12px; }
+.inv.lang-km .env-card-k { font-family: 'Moulpali', 'Moul', var(--f-display); font-size: 12px; }
 .inv .env-card-n { color: #6E1620; }
 .env-card-flame { width: 22px; height: auto; color: #B8893F; margin: 0 auto 2px; display: block; }
 .inv .env-liner, .inv .flap-back {

@@ -90,6 +90,7 @@ export const TEMPLATES = {
   },
   angkor: {
     name: 'Royal Khmer',
+    opening: 'royal',
     blurb: 'Photo above a curved crimson panel, gold flame and shimmering names.',
     font: 'classic',
     background: 'gradient',
@@ -182,6 +183,7 @@ export function designForTemplate(templateKey, prev) {
     background: t.background,
     crop: prev?.crop || { x: 50, y: 45, zoom: 1 },
     sections: prev?.sections || DEFAULT_SECTIONS.map((s) => ({ ...s })),
+    opening: t.opening || 'envelope',
   };
 }
 

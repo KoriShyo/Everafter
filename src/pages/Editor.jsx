@@ -290,6 +290,20 @@ function DesignControls({ p }) {
       </section>
 
       <section className="dgroup">
+        <h3>{t('Opening screen')}</h3>
+        <div className="seg seg-2" role="radiogroup" aria-label={t('Opening screen')}>
+          {[
+            ['envelope', 'Envelope'],
+            ['royal', 'Royal frame'],
+          ].map(([k, label]) => (
+            <button key={k} type="button" role="radio" aria-checked={(d.opening || 'envelope') === k} className={(d.opening || 'envelope') === k ? 'on' : ''} onClick={() => setDesign(p.id, { opening: k }, null)}>
+              {t(label)}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="dgroup">
         <h3>{t('Template')}</h3>
         <div className="tpl-mini" role="radiogroup" aria-label={t('Template')}>
           {Object.entries(TEMPLATES).map(([k, tpl]) => (

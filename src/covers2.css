@@ -146,7 +146,7 @@
 .cine-top { top: 0; }
 .cine-bottom { bottom: 0; }
 .cine-top span { font: 500 11px/1 var(--f-body); letter-spacing: .5em; text-transform: uppercase; color: var(--gold); }
-.inv.lang-km .cine-top span { letter-spacing: 0; text-transform: none; font-size: 14px; font-family: 'Moul', var(--f-display); }
+.inv.lang-km .cine-top span { letter-spacing: 0; text-transform: none; font-size: 14px; font-family: 'Moulpali', 'Moul', var(--f-display); }
 .inv:is(.is-open, .is-revealing) .cine-top { animation: barTop 900ms cubic-bezier(.6, 0, .2, 1) both; }
 .inv:is(.is-open, .is-revealing) .cine-bottom { animation: barBottom 900ms cubic-bezier(.6, 0, .2, 1) both; }
 @keyframes barTop { from { transform: translateY(-100%); } }

@@ -1,0 +1,158 @@
+/* =====================================================================
+   Royal opening screen — full photo, ornate gold frame, flame emblem.
+   Open: emblem flares, text clears, the screen parts like temple doors.
+   ===================================================================== */
+.inv .royal-stage {
+  --g1: #FFF0B8; --g2: #E2B65A; --g3: #B8862F; --g4: #F3D37C;
+  background: transparent; perspective: 1600px; overflow: hidden; display: block;
+}
+
+/* ---------- doors (photo + frame, split down the middle) ---------- */
+.ro-door { position: absolute; inset: 0; overflow: hidden; transform-style: preserve-3d; }
+.ro-left { clip-path: inset(0 50% 0 0); transform-origin: left center; }
+.ro-right { clip-path: inset(0 0 0 50%); transform-origin: right center; }
+.ro-face { position: absolute; inset: 0; background: #1a0b08; }
+.ro-photo { position: absolute; inset: 0; }
+.ro-shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(24, 7, 4, .62) 0%, rgba(24, 7, 4, .12) 20%, rgba(24, 7, 4, .08) 42%, rgba(24, 7, 4, .55) 68%, rgba(24, 7, 4, .85) 100%);
+}
+/* a thin shadow line where the doors meet */
+.ro-left .ro-face::after, .ro-right .ro-face::after { content: ""; position: absolute; top: 0; bottom: 0; width: 14px; pointer-events: none; }
+.ro-left .ro-face::after { left: calc(50% - 14px); background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .28)); }
+.ro-right .ro-face::after { left: 50%; background: linear-gradient(-90deg, transparent, rgba(0, 0, 0, .28)); }
+
+/* ---------- gold frame ---------- */
+.ro-frame { position: absolute; inset: 0; pointer-events: none; color: var(--g2); }
+.ro-rule { position: absolute; }
+.ro-rule-1 { inset: 10px; border: 3px solid transparent; border-image: linear-gradient(135deg, var(--g1), var(--g3) 30%, var(--g4) 55%, var(--g3) 80%, var(--g1)) 1; }
+.ro-rule-2 { inset: 18px; border: 1px solid transparent; border-image: linear-gradient(135deg, var(--g1), var(--g3), var(--g4)) 1; opacity: .8; }
+.inv .ro-corner {
+  width: clamp(78px, 25cqw, 150px); color: var(--g2);
+  filter: drop-shadow(0 1px 0 #FFF3C4) drop-shadow(0 2px 2px rgba(0, 0, 0, .55)) drop-shadow(0 0 8px rgba(226, 182, 90, .35));
+}
+.ro-mid { position: absolute; width: clamp(28px, 8cqw, 40px); color: var(--g2); --flame-line: rgba(255, 245, 210, .6); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
+.ro-mid-t { top: 2px; left: 50%; transform: translateX(-50%) rotate(180deg); }
+.ro-mid-b { bottom: 2px; left: 50%; transform: translateX(-50%); }
+.ro-mid-l { left: -2px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+.ro-mid-r { right: -2px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+
+/* ---------- content ---------- */
+.ro-content {
+  position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center;
+  padding: max(9cqh, 54px) 30px max(7cqh, 40px); text-align: center; pointer-events: none;
+}
+.ro-goldtext {
+  background: linear-gradient(180deg, #FFF6CF 0%, var(--g2) 55%, var(--g3) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ro-title {
+  font-family: var(--f-display); font-size: clamp(13px, 3.8cqw, 17px); letter-spacing: .26em; text-transform: uppercase;
+  background: linear-gradient(180deg, #FFF6CF 0%, var(--g2) 55%, var(--g3) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6));
+}
+.inv.lang-km .ro-title { font-family: 'Moulpali', 'Moul', var(--f-display); font-size: clamp(20px, 6.6cqw, 32px); letter-spacing: 0; text-transform: none; line-height: 1.7; }
+.ro-middle { margin-top: auto; display: grid; justify-items: center; gap: 2px; }
+.ro-emblem { display: flex; align-items: flex-end; justify-content: center; margin-bottom: 8px; }
+.ro-badge { position: relative; width: clamp(100px, 31cqw, 156px); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)) drop-shadow(0 0 14px rgba(226, 182, 90, .35)); }
+.ro-badge svg { display: block; width: 100%; height: auto; }
+.ro-mono {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .04em; padding-top: 22%;
+  font-family: 'Cinzel', var(--f-display); font-size: clamp(26px, 8.6cqw, 44px); line-height: 1;
+  background: linear-gradient(180deg, #FFF6CF, var(--g2) 60%, var(--g3)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ro-mono i { font-style: italic; font-family: var(--f-display); font-size: .55em; margin: 0 .04em; align-self: center; }
+.ro-mono.kh { font-family: 'Moulpali', 'Moul', serif; font-size: clamp(20px, 6.4cqw, 32px); line-height: 1.6; }
+.ro-lotus { width: clamp(44px, 13cqw, 72px); height: auto; color: var(--g2); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); }
+.ro-lotus-l { margin-right: -14px; transform: rotate(-12deg); }
+.ro-lotus-r { margin-left: -14px; transform: rotate(12deg); }
+.ro-invite {
+  font-family: var(--f-display); font-style: italic; font-size: clamp(18px, 5.4cqw, 24px);
+  background: linear-gradient(180deg, #FFF6CF, var(--g2) 60%, var(--g3)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6));
+}
+.inv.lang-km .ro-invite { font-family: 'Moulpali', 'Moul', var(--f-display); font-style: normal; font-size: clamp(18px, 5.6cqw, 26px); line-height: 1.8; }
+.ro-guest {
+  font-family: var(--f-display); font-style: italic; font-size: clamp(22px, 6.6cqw, 32px); line-height: 1.5; color: #FFF3D6;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .7); overflow-wrap: anywhere;
+}
+.ro-guest.kh { font-family: 'Moulpali', 'Moul', serif !important; font-style: normal; font-size: clamp(18px, 5.4cqw, 26px); line-height: 1.9; }
+.ro-open {
+  pointer-events: auto; position: relative; margin-top: 18px; min-width: min(78%, 280px); padding: 14px 44px 15px; border: 0; cursor: pointer;
+  clip-path: polygon(0 50%, 8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%);
+  background: linear-gradient(180deg, var(--g1) 0%, var(--g2) 45%, var(--g3) 100%);
+  box-shadow: inset 0 0 0 2px rgba(120, 70, 20, .45), inset 0 0 0 4px rgba(255, 240, 190, .5);
+  color: #4A1A0E; font: 600 14px/1.3 var(--f-body); letter-spacing: .2em; text-transform: uppercase;
+  transition: filter 200ms ease, transform 200ms ease, opacity 300ms ease;
+  overflow: hidden;
+}
+.inv.lang-km .ro-open { font-family: 'Moulpali', 'Moul', var(--f-display); font-weight: 400; font-size: 17px; letter-spacing: 0; text-transform: none; line-height: 1.7; }
+.ro-open:hover, .ro-open:focus-visible { filter: brightness(1.08); }
+.ro-open:focus-visible { outline: 2px solid #FFF3C4; outline-offset: 4px; }
+.ro-open::after { /* one shimmer sweep to draw the eye */
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .7), transparent); transform: skewX(-20deg);
+}
+
+/* ---------- entrance (closed) ---------- */
+.phase-closed .ro-photo img { animation: roZoom 2600ms cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes roZoom { from { scale: 1.14; } to { scale: 1; } }
+.phase-closed .ro-frame { animation: roFade 900ms ease 200ms both; }
+.phase-closed .ro-corner { animation: cornerIn 1000ms cubic-bezier(.16, 1, .3, 1) 300ms both; }
+.phase-closed .ro-title { animation: roDown 900ms cubic-bezier(.16, 1, .3, 1) 500ms both; }
+.phase-closed .ro-badge { animation: roBadge 1100ms cubic-bezier(.34, 1.4, .64, 1) 700ms both; }
+.phase-closed .ro-lotus-l { animation: roLotusL 900ms cubic-bezier(.16, 1, .3, 1) 950ms both; }
+.phase-closed .ro-lotus-r { animation: roLotusR 900ms cubic-bezier(.16, 1, .3, 1) 950ms both; }
+.phase-closed .ro-invite { animation: roUp 800ms cubic-bezier(.16, 1, .3, 1) 1150ms both; }
+.phase-closed .ro-guest { animation: roUp 800ms cubic-bezier(.16, 1, .3, 1) 1280ms both; }
+.phase-closed .ro-open { animation: roUp 800ms cubic-bezier(.16, 1, .3, 1) 1450ms both; }
+.phase-closed .ro-open::after { animation: roSheen 1200ms ease 2600ms 1 both; }
+@keyframes roFade { from { opacity: 0; } }
+@keyframes roDown { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes roUp { from { opacity: 0; transform: translateY(14px); } }
+@keyframes roBadge { from { opacity: 0; transform: scale(.6); } }
+@keyframes roLotusL { from { opacity: 0; transform: translateX(18px) rotate(10deg) scale(.6); } }
+@keyframes roLotusR { from { opacity: 0; transform: translateX(-18px) rotate(-10deg) scale(.6); } }
+@keyframes roSheen { from { left: -60%; } to { left: 120%; } }
+
+/* ---------- opening: emblem flares, content clears, doors part ---------- */
+.phase-opening .ro-badge, .phase-leaving .ro-badge { animation: roFlare 520ms cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes roFlare {
+  0% { transform: scale(1); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)) brightness(1); }
+  45% { transform: scale(1.12); filter: drop-shadow(0 0 26px rgba(255, 220, 140, .9)) brightness(1.35); opacity: 1; }
+  100% { transform: scale(1.3); filter: drop-shadow(0 0 40px rgba(255, 220, 140, 0)) brightness(1.6); opacity: 0; }
+}
+.phase-opening :is(.ro-title, .ro-lotus, .ro-invite, .ro-guest, .ro-open),
+.phase-leaving :is(.ro-title, .ro-lotus, .ro-invite, .ro-guest, .ro-open) { opacity: 0; transform: scale(.96); transition: opacity 360ms ease 60ms, transform 360ms ease 60ms; }
+.phase-opening .ro-left, .phase-leaving .ro-left { transform: translateX(-102%) rotateY(16deg); transition: transform 950ms cubic-bezier(.65, 0, .35, 1) 380ms; }
+.phase-opening .ro-right, .phase-leaving .ro-right { transform: translateX(102%) rotateY(-16deg); transition: transform 950ms cubic-bezier(.65, 0, .35, 1) 380ms; }
+.inv .royal-stage.phase-leaving { opacity: 0; transition: opacity 300ms ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .royal-stage *, .royal-stage *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- polish: closer to a richer royal look ---------- */
+.ro-left .ro-face::after, .ro-right .ro-face::after { opacity: 0; transition: opacity 200ms ease; }
+.phase-opening .ro-face::after, .phase-leaving .ro-face::after { opacity: 1; }
+.inv .ro-corner { width: clamp(96px, 30cqw, 176px); }
+.ro-badge { width: clamp(124px, 38cqw, 186px); }
+.ro-mono { padding-top: 26%; font-size: clamp(30px, 10cqw, 52px); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)) drop-shadow(0 0 6px rgba(0, 0, 0, .4)); }
+.ro-lotus { width: clamp(58px, 18cqw, 92px); margin-bottom: 4px; position: relative; z-index: 1; }
+.ro-lotus-l { margin-right: -30px; }
+.ro-lotus-r { margin-left: -30px; }
+.ro-emblem { margin-bottom: 12px; }
+.ro-mid { width: clamp(34px, 10cqw, 48px); }
+.ro-left { clip-path: inset(0 calc(50% - 1px) 0 0); }
+.ro-lotus .lp { fill: currentColor; fill-opacity: .9; stroke: #FFF3C4; stroke-width: .7; }
+.ro-lotus .lp-1 { fill-opacity: 1; }
+.ro-lotus .lotus-base { stroke: currentColor; stroke-dashoffset: 0; }
+/* one seamless photo until the doors actually open */
+.phase-closed .ro-left { clip-path: none; }
+.phase-closed .ro-right { visibility: hidden; }
+
+/* Khmer guest names in the Angkor face, as in the reference */
+.inv .ro-guest.kh, .inv .gp-name.kh { font-family: "Angkor", "Moulpali", serif !important; }
+.inv .ro-guest.kh { font-size: clamp(20px, 6.2cqw, 28px); line-height: 1.9; }
+.inv .gp-name.kh { font-size: clamp(20px, 6cqw, 28px); }
+.inv.lang-km .ro-guest:not(.kh) { font-family: "Angkor", var(--f-display); font-style: normal; }

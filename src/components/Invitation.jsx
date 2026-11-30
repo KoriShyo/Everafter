@@ -10,6 +10,7 @@ import '../templates.css';
 import '../envskin.css';
 import '../covers2.css';
 import '../motion.css';
+import '../royal.css';
 
 /* ---------- ornaments ---------- */
 export function Sprig({ className = '', flip = false }) {
@@ -1000,6 +1001,97 @@ const EXTRA_COVERS = {
   ),
 };
 
+/* ---------- royal opening screen (original Khmer-inspired artwork) ---------- */
+const FLAME_D =
+  'M50 4 C56 20 70 28 66 46 C76 40 82 30 80 20 C92 34 90 56 74 66 C84 66 92 60 96 54 C96 76 78 92 56 94 L50 116 L44 94 C22 92 4 76 4 54 C8 60 16 66 26 66 C10 56 8 34 20 20 C18 30 24 40 34 46 C30 28 44 20 50 4Z';
+
+/** Gold frame: double rule, ornate corners, flame ornaments at each side's centre. */
+function RoyalFrame() {
+  return (
+    <div className="ro-frame" aria-hidden="true">
+      <span className="ro-rule ro-rule-1" />
+      <span className="ro-rule ro-rule-2" />
+      <CornerOrnament className="env-corner c-tl ro-corner" />
+      <CornerOrnament className="env-corner c-tr ro-corner" />
+      <CornerOrnament className="env-corner c-bl ro-corner" />
+      <CornerOrnament className="env-corner c-br ro-corner" />
+      <FlameMotif className="ro-mid ro-mid-t" />
+      <FlameMotif className="ro-mid ro-mid-b" />
+      <FlameMotif className="ro-mid ro-mid-l" />
+      <FlameMotif className="ro-mid ro-mid-r" />
+    </div>
+  );
+}
+
+/** Flame-shaped gold emblem with the couple's initials, flanked by lotus flowers. */
+function RoyalEmblem({ p }) {
+  const gid = useId().replace(/:/g, '');
+  const a = (p.content.partner1 || '').trim()[0] || '';
+  const b = (p.content.partner2 || '').trim()[0] || '';
+  const kh = isKh(a + b);
+  return (
+    <div className="ro-emblem">
+      <Lotus className="ro-lotus ro-lotus-l" />
+      <div className="ro-badge">
+        <svg viewBox="0 0 100 120" aria-hidden="true">
+          <defs>
+            <linearGradient id={`rg${gid}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#FFF0B8" />
+              <stop offset=".35" stopColor="#E2B65A" />
+              <stop offset=".65" stopColor="#B8862F" />
+              <stop offset="1" stopColor="#F3D37C" />
+            </linearGradient>
+            <radialGradient id={`rc${gid}`} cx="50%" cy="45%" r="60%">
+              <stop offset="0" stopColor="#7A2A1A" />
+              <stop offset="1" stopColor="#3C0F0A" />
+            </radialGradient>
+          </defs>
+          <path d={FLAME_D} fill={`url(#rg${gid})`} />
+          <path d={FLAME_D} transform="translate(50 62) scale(.74) translate(-50 -62)" fill={`url(#rc${gid})`} />
+          <path d={FLAME_D} transform="translate(50 62) scale(.74) translate(-50 -62)" fill="none" stroke={`url(#rg${gid})`} strokeWidth="1.2" />
+        </svg>
+        <span className={`ro-mono ${kh ? 'kh' : ''}`}>
+          {a}
+          <i>&amp;</i>
+          {b}
+        </span>
+      </div>
+      <Lotus className="ro-lotus ro-lotus-r" />
+    </div>
+  );
+}
+
+function RoyalOpening({ p, guestName, phase, onOpen, L }) {
+  const c = p.content;
+  const d = p.design;
+  const door = (side) => (
+    <div className={`ro-door ro-${side}`} aria-hidden="true">
+      <div className="ro-face">
+        <Photo src={c.coverPhoto} alt="" crop={d.crop} className="ro-photo" fallback={initials(p)} placeholder="" />
+        <div className="ro-shade" />
+        <RoyalFrame />
+      </div>
+    </div>
+  );
+  return (
+    <div className={`env-stage royal-stage phase-${phase}`} aria-hidden={phase === 'open'}>
+      {door('left')}
+      {door('right')}
+      <div className="ro-content">
+        <p className="ro-title">{L('celebrationOf')}</p>
+        <div className="ro-middle">
+          <RoyalEmblem p={p} />
+          <p className="ro-invite">{L('youAreInvited')}</p>
+          <p className={`ro-guest ${isKh(guestName || L('honoredGuest')) ? 'kh' : ''}`}>{guestName || L('honoredGuest')}</p>
+        </div>
+        <button type="button" className="ro-open" onClick={onOpen} disabled={phase !== 'closed'}>
+          <span>{L('openInvitation')}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- envelope ---------- */
 function Envelope({ p, guestName, phase, onOpen, L }) {
   return (
@@ -1107,6 +1199,7 @@ export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKe
     return () => io.disconnect();
   });
 
+  const royal = p.design.opening === 'royal';
   const sections = p.design.sections.filter((s) => s.visible && hasContent(p, s.key));
   let n = 0;
 
@@ -1114,11 +1207,13 @@ export function Invitation({ p, guestName, envelope = true, scrollRoot, replayKe
     <div
       ref={rootRef}
       lang={lang}
-      className={`inv lang-${lang} t-${p.template} bg-${p.design.background} ${phase === 'open' ? 'is-open' : 'is-sealed'} ${phase === 'leaving' ? 'is-revealing' : ''}`}
+      className={`inv lang-${lang} t-${p.template} bg-${p.design.background} ${phase === 'open' ? 'is-open' : 'is-sealed'} ${phase === 'leaving' || (royal && phase === 'opening') ? 'is-revealing' : ''}`}
       style={inviteStyle(p)}
     >
       <FrameCtx.Provider value={scrollRoot || null}>
-      {envelope && phase !== 'open' ? <Envelope p={p} guestName={guestName} phase={phase} onOpen={open} L={L} /> : null}
+      {envelope && phase !== 'open' ? (
+        royal ? <RoyalOpening p={p} guestName={guestName} phase={phase} onOpen={open} L={L} /> : <Envelope p={p} guestName={guestName} phase={phase} onOpen={open} L={L} />
+      ) : null}
       <div className="inv-body" key={`${p.template}-${lang}`}>
         <Cover p={p} guestName={guestName} L={L} lang={lang} />
         {!coverOnly &&

@@ -339,8 +339,8 @@
   letter-spacing: 0; text-transform: none;
 }
 .inv.lang-km :is(.kicker, .sh-label, .gp-label, .env-for-label, .sign, .env-card-k) { font-size: 13px; }
-.inv.lang-km :is(.kicker, .sh-label, .env-for-label) { font-family: 'Moul', var(--f-display); font-weight: 400; line-height: 1.9; }
-.inv.lang-km .sh h2 { font-family: 'Moul', var(--f-display); font-size: clamp(20px, 5.4cqw, 30px); line-height: 1.8; }
+.inv.lang-km :is(.kicker, .sh-label, .env-for-label) { font-family: 'Moulpali', 'Moul', var(--f-display); font-weight: 400; line-height: 1.9; }
+.inv.lang-km .sh h2 { font-family: 'Moulpali', 'Moul', var(--f-display); font-size: clamp(20px, 5.4cqw, 30px); line-height: 1.8; }
 .inv.lang-km .names { line-height: 1.3; }
 .inv.lang-km .names .line { padding: .14em 0; }
 .inv.lang-km :is(.gp-name, .env-for-name, .greet-dear) { font-style: normal; line-height: 1.7; }
@@ -391,10 +391,33 @@
 .cover-angkor .cover-date, .cover-angkor .names, .cover-angkor .kicker { max-width: 100%; }
 
 /* ---------- Khmer names: upright Moul, never fake-italic ---------- */
-.inv .kh { font-family: "Moul", "Noto Serif Khmer", serif !important; font-style: normal !important; font-weight: 400; letter-spacing: 0 !important; text-transform: none !important; }
+.inv .kh { font-family: "Moulpali", "Moul", "Noto Serif Khmer", serif !important; font-style: normal !important; font-weight: 400; letter-spacing: 0 !important; text-transform: none !important; }
 .inv .names .line > span.kh { font-size: .64em; line-height: 1.75; }
 .inv .names .line:has(> .kh) { padding: .04em 0; }
 .inv .sign-names .kh { font-size: .74em; line-height: 1.8; }
 .inv .env-card-n .kh { font-size: .78em; line-height: 1.8; }
 .inv .gp-name.kh { font-size: clamp(18px, 5.4cqw, 26px); line-height: 1.8; }
 .inv .names .line > span.kh::selection, .inv .kh::selection { -webkit-text-fill-color: currentColor; }
+
+/* ---------- schedule on phones: a little smaller and tighter ---------- */
+.inv.lang-km .sh h2 { font-style: normal; }
+@container (max-width: 560px) {
+  .schedule li { grid-template-columns: 74px 1fr; gap: 12px; padding: 11px 0; }
+  .t-romance .schedule li { grid-template-columns: 70px 1fr; gap: 26px; }
+  .t-romance .schedule::before { left: 84px; }
+  .t-romance .schedule li::before { left: 80px; top: 18px; }
+  .s-time { font-size: 15px; }
+  .s-title { font-size: 14.5px; line-height: 1.55; }
+  .s-note { font-size: 12.5px; }
+  .inv.lang-km .s-time { font-size: 13.5px; }
+  .inv.lang-km .s-title { font-size: 14px; line-height: 1.75; }
+  .inv.lang-km .sh h2 { font-size: clamp(18px, 5.6cqw, 24px); }
+  .inv.lang-km .sh-label { font-size: 12px; }
+  .sec-schedule { padding-left: 20px; padding-right: 20px; }
+}
+@container (max-width: 560px) {
+  .t-romance .schedule li { grid-template-columns: 82px 1fr; gap: 26px; }
+  .t-romance .schedule::before { left: 96px; }
+  .t-romance .schedule li::before { left: 92px; }
+  .t-romance .s-time { white-space: nowrap; }
+}
