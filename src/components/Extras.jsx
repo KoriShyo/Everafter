@@ -345,6 +345,14 @@ export function WishesSection({ p, L, common, head, live }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [thanks, setThanks] = useState(false);
+  const sentKey = `everafter.wished.${p.id}`;
+  const [sent, setSent] = useState(() => {
+    try {
+      return live && Boolean(localStorage.getItem(sentKey));
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     let dead = false;
@@ -368,6 +376,12 @@ export function WishesSection({ p, L, common, head, live }) {
       setWishes((prev) => [w, ...prev]);
       setText('');
       setThanks(true);
+      setSent(true);
+      try {
+        localStorage.setItem(sentKey, '1');
+      } catch {
+        /* ignore */
+      }
     } catch {
       setError(L('wishErr'));
     }
@@ -377,6 +391,14 @@ export function WishesSection({ p, L, common, head, live }) {
   return (
     <section {...common}>
       {head}
+      {sent ? (
+        <div className="xf xf-done" role="status">
+          <p>{L('wishThanks')}</p>
+          <button type="button" className="inv-btn" onClick={() => { setSent(false); setThanks(false); }}>
+            {L('wishAnother')}
+          </button>
+        </div>
+      ) : (
       <form className="xf" onSubmit={submit} noValidate>
         <label className="xf-field">
           <span>{L('wishName')}</span>
@@ -401,6 +423,7 @@ export function WishesSection({ p, L, common, head, live }) {
         </button>
         {!live ? <p className="xf-note">{L('wishPreview')}</p> : null}
       </form>
+      )}
       <ul className="wish-list">
         {wishes.length ? (
           wishes.map((w, i) => (
